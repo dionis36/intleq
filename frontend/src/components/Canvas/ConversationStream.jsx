@@ -1,4 +1,4 @@
-import { UserCircle, Hexagon } from 'lucide-react';
+import { UserCircle, Webhook } from 'lucide-react';
 import EvaluationWidget from './EvaluationWidget';
 
 const ConversationStream = ({ messages, isGenerating }) => {
@@ -14,13 +14,12 @@ const ConversationStream = ({ messages, isGenerating }) => {
               {/* Avatar Column */}
               <div className="shrink-0 pt-1">
                 {isUser ? (
-                  <div className="w-8 h-8 rounded-lg bg-bg-elevated flex items-center justify-center border border-border-subtle text-text-muted shadow-sm">
-                    <UserCircle size={18} />
+                  <div className="w-8 h-8 flex items-center justify-center text-text-muted">
+                    <UserCircle size={22} />
                   </div>
                 ) : (
-                  <div className="relative w-8 h-8 rounded-lg bg-accent-primary/10 flex items-center justify-center border border-accent-primary/20 text-accent-primary shadow-[0_0_15px_rgba(37,99,235,0.2)]">
-                    <Hexagon size={18} fill="currentColor" className="opacity-20 absolute" />
-                    <Hexagon size={18} className="relative z-10" />
+                  <div className="w-8 h-8 flex items-center justify-center text-accent-primary">
+                    <Webhook size={22} className="drop-shadow-[0_0_8px_rgba(37,99,235,0.5)]" />
                   </div>
                 )}
               </div>
@@ -58,8 +57,8 @@ const ConversationStream = ({ messages, isGenerating }) => {
         <div className="flex w-full justify-start">
           <div className="flex gap-4 max-w-[85%] flex-row">
             <div className="shrink-0 pt-1">
-              <div className="w-8 h-8 rounded-lg bg-accent-primary/10 flex items-center justify-center border border-accent-primary/20 text-accent-primary animate-pulse">
-                <Hexagon size={18} />
+              <div className="w-8 h-8 flex items-center justify-center text-accent-primary animate-pulse">
+                <Webhook size={22} className="drop-shadow-[0_0_8px_rgba(37,99,235,0.5)]" />
               </div>
             </div>
             <div className="flex flex-col items-start w-full">
