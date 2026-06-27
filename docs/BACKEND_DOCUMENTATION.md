@@ -1,0 +1,66 @@
+# INTLEQ AI Platform - Backend Documentation (Phase 2)
+
+This document serves as the complete technical documentation for the backend architecture established in Phase 2. The platform is designed using the **Single Responsibility Principle**, **Dependency Injection**, and the **Strategy Pattern**.
+
+## 🏗️ Architecture Overview (Modules 2.1 - 2.7)
+
+### Module 2.1: The Core Foundation & Config Layer
+**Purpose:** Bootstraps the application, loads environment variables safely, and configures observability.
+* `backend/.env`: Stores raw secrets and local configurations (e.g., `OLLAMA_HOST`, `DATABASE_URL`).
+* `backend/app/core/config.py`: Uses `pydantic-settings` to validate and type-check the `.env` variables into a global `settings` object.
+* `backend/app/core/logger.py`: Initializes the Python structured logger to mirror all standard output into `logs/app.log` (Fulfills Task 8 compliance).
+* `backend/main.py`: The FastAPI application entrypoint. It features the Lifespan Context Manager that automatically generates database tables upon startup.
+
+### Module 2.2: The Storage Layer
+**Purpose:** Handles all physical database persistence. This layer is completely agnostic to AI logic.
+* `backend/app/database/connection.py`: Establishes the SQLAlchemy engine and `sessionmaker`. Exposes the `get_db()` dependency.
+* `backend/app/models/base.py`: Declares the SQLAlchemy `Base`.
+* `backend/app/models/interaction.py`: Defines the `InteractionLog` table schema containing `id`, `question`, `answer`, `timestamp`, and `error`. 
+
+### Module 2.3: The AI Service Layer (Strategy Pattern)
+**Purpose:** Abstracts the LLM interactions so the core application never hardcodes a specific provider.
+* `backend/app/llm/provider_base.py`: The `BaseLLMProvider` abstract interface mandating the `generate()` function.
+* `backend/app/llm/ollama_provider.py`: The concrete implementation that uses `httpx.AsyncClient` to asynchronously ping the local Ollama instance. Handles timeouts and connection drops gracefully.
+* `backend/app/llm/factory.py`: The `get_llm_provider()` factory method that dynamically injects the correct class based on the `.env` file.
+
+### Module 2.4: The Business Layer (Services)
+**Purpose:** The intelligent orchestrators of the platform.
+* `backend/app/chat/prompt_service.py`: Standardizes the formatting of the System Prompt and User Context.
+* `backend/app/chat/memory_service.py`: Stubbed service for fetching past conversations.
+* `backend/app/chat/chat_service.py`: The master conductor. It receives dependencies (DB, LLM, Prompts) and coordinates the flow: Fetch History -> Build Prompt -> Generate LLM Answer -> Log to Text File -> Save to Database -> Return JSON.
+
+### Module 2.5: The API Layer
+**Purpose:** Pure HTTP routing and validation.
+* `backend/app/schemas/chat.py`: Pydantic `BaseModel` schemas (`AskRequest`, `AskResponse`) that strictly validate incoming payloads and shape outgoing JSON.
+* `backend/app/api/endpoints/chat.py`: Contains the `POST /api/ask` route. It utilizes a `get_chat_service` dependency factory to instantly wire up the Business Layer, keeping the route itself incredibly tiny (3 lines of logic).
+
+### Module 2.6: Validation & Verification Layer
+**Purpose:** Automated integration testing to prove pipeline resilience.
+* `backend/tests/test_api.py`: Contains standard `pytest` functions utilizing FastAPI's `TestClient`. It tests the Health Check, boundary error validation (Empty String HTTP 400), and the complete End-to-End LLM execution pipeline.
+
+### Module 2.7: API Documentation & Swagger
+**Purpose:** Enterprise-grade interactive documentation automatically generated from the Python code.
+* `backend/main.py`: Configured with custom OpenAPI tags, title, and descriptions.
+* **Swagger UI:** Accessible out-of-the-box at `http://localhost:8000/docs`.
+
+---
+
+## 🚀 Execution & Testing Commands
+
+### Running the Application
+To start the backend platform locally with hot-reloading enabled:
+```bash
+cd backend
+source venv/bin/activate
+uvicorn main:app --reload
+```
+Once running, you can immediately test the endpoints interactively by navigating to [http://localhost:8000/docs](http://localhost:8000/docs).
+
+### Running the Test Suite
+To execute the automated API validation pipelines (Fulfills Task 5):
+```bash
+cd backend
+source venv/bin/activate
+pytest tests/test_api.py -v
+```
+This will run the entire suite and output a detailed pass/fail matrix proving system viability.
