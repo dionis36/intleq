@@ -7,6 +7,9 @@ from app.llm.provider_base import BaseLLMProvider
 from app.chat.chat_service import ChatService
 from app.chat.prompt_service import PromptService
 from app.chat.memory_service import MemoryService
+from app.api.dependencies import get_optional_user
+from app.models.user import User
+from typing import Optional
 
 router = APIRouter()
 
@@ -23,7 +26,11 @@ def get_chat_service(
     )
 
 @router.post("/ask", response_model=AskResponse, tags=["Chat"])
-async def ask_question(request: AskRequest, chat_service: ChatService = Depends(get_chat_service)):
+async def ask_question(
+    request: AskRequest, 
+    chat_service: ChatService = Depends(get_chat_service),
+    current_user: Optional[User] = Depends(get_optional_user)
+):
     """
     Submit a question to the AI platform.
     """
@@ -31,7 +38,8 @@ async def ask_question(request: AskRequest, chat_service: ChatService = Depends(
         raise HTTPException(status_code=400, detail="Question cannot be empty.")
         
     try:
-        result = await chat_service.generate_reply(request.question)
+        user_id = current_user.id if current_user else None
+        result = await chat_service.generate_reply(request.question, user_id=user_id)
         return AskResponse(
             answer=result["answer"],
             log_id=str(result["log_id"])

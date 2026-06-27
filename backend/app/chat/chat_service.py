@@ -2,6 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.llm.provider_base import BaseLLMProvider
 from app.chat.prompt_service import PromptService
 from app.chat.memory_service import MemoryService
+from app.rag.retrieve_service import RetrieveService
 from app.models.interaction import InteractionLog
 from app.core.logger import logger
 
@@ -17,19 +18,30 @@ class ChatService:
         self.llm = llm_provider
         self.prompt_service = prompt_service
         self.memory_service = memory_service
+        self.retrieve_service = RetrieveService(self.db)
 
-    async def generate_reply(self, question: str) -> dict:
+    async def generate_reply(self, question: str, user_id: str = None) -> dict:
         """
         The core orchestration flow.
         """
         # 1. Get History (Currently a stub)
-        history = self.memory_service.get_history()
+        history = self.memory_service.get_history(user_id)
 
-        # 2. Build Prompt
-        final_prompt = self.prompt_service.build_prompt(question=question, history=history)
+        # 2. RAG Semantic Search
+        rag_context = await self.retrieve_service.search(question)
+
+        # 3. Merge RAG context with user's uploaded personal document
+        personal_context = self.memory_service.get_context(user_id) if user_id else ""
+        
+        combined_context = rag_context
+        if personal_context:
+            combined_context += f"\n\n---\n[Student's Uploaded Document]:\n{personal_context}"
+
+        # 4. Build Prompt with Combined Context
+        final_prompt = self.prompt_service.build_prompt(question=question, history=history, context=combined_context)
 
         try:
-            # 3. Call LLM
+            # 5. Call LLM
             answer = await self.llm.generate(final_prompt)
             error = None
         except Exception as e:

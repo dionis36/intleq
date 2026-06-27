@@ -9,7 +9,7 @@ from app.models.base import Base
 from app.models.interaction import InteractionLog
 from app.models.user import User
 from app.models.faq import FAQChunk
-from app.api.endpoints import chat, auth
+from app.api.endpoints import chat, auth, admin, uploads
 from sqlalchemy import text
 
 @asynccontextmanager
@@ -63,4 +63,6 @@ def health_check():
 
 # Register Routers
 app.include_router(auth.router, prefix="/api/auth")
+app.include_router(admin.router, prefix="/api/admin")
+app.include_router(uploads.router, prefix="/api/uploads")
 app.include_router(chat.router, prefix="/api")
