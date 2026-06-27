@@ -1,31 +1,35 @@
-import { useAuth } from '../../context/AuthContext';
+import { useContext } from 'react';
+import { AuthContext } from '../../context/AuthContext';
 import { UserCircle, LogOut } from 'lucide-react';
 
-const ProfileNode = () => {
-  const { user, logout } = useAuth();
-  
+const ProfileNode = ({ isCollapsed }) => {
+  const { authState, logout } = useContext(AuthContext);
+
+  if (!authState.isAuthenticated) return null;
+
   return (
-    <div className="flex items-center justify-between p-3 bg-bg-elevated/40 border border-border-subtle rounded-xl shadow-sm group">
+    <div className={`flex items-center gap-3 p-3 rounded-xl bg-bg-base border border-border-subtle w-full ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
+      
+      {/* Avatar & Info */}
       <div className="flex items-center gap-3 overflow-hidden">
-        <div className="p-1.5 bg-accent-primary/10 text-accent-primary rounded-lg border border-accent-primary/20">
-          <UserCircle size={20} />
+        <div className="w-8 h-8 rounded-full bg-accent-primary/10 flex items-center justify-center text-accent-primary shrink-0">
+          <UserCircle size={18} />
         </div>
-        <div className="flex flex-col overflow-hidden">
-          <span className="text-xs font-bold text-text-main tracking-wide truncate">
-            {user?.id ? `ID: ${user.id.substring(0,8)}...` : "Student Node"}
-          </span>
-          <span className="text-[9px] font-mono text-accent-primary uppercase tracking-widest">
-            Secured JWT
-          </span>
-        </div>
+        
+        {!isCollapsed && (
+          <div className="flex flex-col min-w-0">
+            <span className="text-sm font-bold text-text-main truncate">ID: {authState.user?.sub?.substring(0, 8) || 'User'}...</span>
+            <span className="text-[10px] text-accent-primary font-mono uppercase tracking-widest">Secured JWT</span>
+          </div>
+        )}
       </div>
-      <button 
-        onClick={logout}
-        className="p-1.5 text-text-muted hover:text-accent-danger transition-colors opacity-0 group-hover:opacity-100"
-        title="End Session"
-      >
-        <LogOut size={16} />
-      </button>
+
+      {/* Logout Action */}
+      {!isCollapsed && (
+        <button onClick={logout} className="p-1.5 text-text-muted hover:text-accent-danger transition-colors shrink-0" title="Logout">
+          <LogOut size={16} />
+        </button>
+      )}
     </div>
   );
 };
