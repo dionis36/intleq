@@ -1,8 +1,36 @@
-import { useState } from 'react';
-import { Send, Paperclip } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { Send, Paperclip, FileText, X, Loader2 } from 'lucide-react';
+import apiClient from '../../api/client';
+import { useToast } from '../../context/ToastContext';
 
 const FloatingInputAnchor = ({ onSend, isLocked }) => {
   const [query, setQuery] = useState('');
+  const [contextFile, setContextFile] = useState(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef(null);
+  const { showToast } = useToast();
+
+  const handleFileSelect = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    setIsUploading(true);
+    try {
+      const res = await apiClient.post('/api/uploads/document', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      setContextFile({ name: file.name });
+      showToast("Document mapped to local context.", "success");
+    } catch (error) {
+      showToast(error.response?.data?.detail || "Context upload failed.", "error");
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -26,9 +54,34 @@ const FloatingInputAnchor = ({ onSend, isLocked }) => {
           onSubmit={handleSubmit} 
           className={`relative flex items-center bg-bg-elevated/60 backdrop-blur-2xl border ${isLocked ? 'border-accent-primary/50 shadow-[0_0_20px_rgba(37,99,235,0.1)]' : 'border-border-subtle'} rounded-2xl shadow-xl transition-all duration-300`}
         >
+          {/* Context Sieve Pill */}
+          {contextFile && (
+            <div className="absolute -top-12 left-2 bg-accent-primary/10 border border-accent-primary/20 text-accent-primary text-xs px-3 py-1.5 rounded-full flex items-center gap-2 shadow-[0_0_10px_rgba(37,99,235,0.15)] animate-in fade-in slide-in-from-bottom-2">
+              <FileText size={12} />
+              <span className="font-medium truncate max-w-[200px]">{contextFile.name}</span>
+              <button type="button" onClick={() => setContextFile(null)} className="hover:text-white transition-colors ml-1">
+                <X size={12} />
+              </button>
+            </div>
+          )}
+
+          {/* Hidden File Input */}
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            onChange={handleFileSelect} 
+            accept=".txt,.md" 
+            className="hidden" 
+          />
+
           {/* Document Upload Button (Module 4.6 Bonus A integration point) */}
-          <button type="button" disabled={isLocked} className="ml-4 p-2 text-text-muted hover:text-text-main transition-colors disabled:opacity-50">
-            <Paperclip size={20} />
+          <button 
+            type="button" 
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isLocked || isUploading} 
+            className="ml-4 p-2 text-text-muted hover:text-text-main transition-colors disabled:opacity-50"
+          >
+            {isUploading ? <Loader2 size={20} className="animate-spin text-accent-primary" /> : <Paperclip size={20} />}
           </button>
 
           <input 

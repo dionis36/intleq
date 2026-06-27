@@ -4,14 +4,7 @@ import AuthPage from './pages/AuthPage';
 import ChatPage from './pages/ChatPage';
 import AppLayout from './layouts/AppLayout';
 
-// Minimal placeholder before we build Module 4.7
-const AdminPage = () => (
-  <div className="h-full w-full flex items-center justify-center">
-    <h1 className="text-2xl">Admin Dashboard (Module 4.7)</h1>
-  </div>
-);
-
-
+import AdminPage from './pages/AdminPage';
 function App() {
   return (
     <Routes>

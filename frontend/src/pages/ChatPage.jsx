@@ -2,11 +2,14 @@ import { useState, useRef, useEffect } from 'react';
 import ZeroState from '../components/Canvas/ZeroState';
 import ConversationStream from '../components/Canvas/ConversationStream';
 import FloatingInputAnchor from '../components/Canvas/FloatingInputAnchor';
+import apiClient from '../api/client';
+import { useToast } from '../context/ToastContext';
 
 const ChatPage = () => {
   const [messages, setMessages] = useState([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const bottomRef = useRef(null);
+  const { showToast } = useToast();
 
   // Auto-scroll to the invisible bottom anchor whenever messages update
   useEffect(() => {
@@ -19,12 +22,22 @@ const ChatPage = () => {
     setMessages(newMessages);
     setIsGenerating(true);
 
-    // Placeholder timeout to simulate the LLM generation (Module 4.5 scope)
-    // We will replace this with the real /api/chat Axios call shortly!
-    setTimeout(() => {
-      setMessages([...newMessages, { role: 'system', content: "This is a placeholder response demonstrating our new typography and bubble-free layout. The real RAG integration will be connected momentarily." }]);
+    try {
+      const response = await apiClient.post('/api/ask', { question: query });
+      
+      setMessages([
+        ...newMessages, 
+        { 
+          role: 'system', 
+          content: response.data.answer,
+          log_id: response.data.log_id
+        }
+      ]);
+    } catch (error) {
+      showToast(error.response?.data?.detail || "Failed to communicate with INTLEQ.", "error");
+    } finally {
       setIsGenerating(false);
-    }, 1500);
+    }
   };
 
   return (

@@ -41,9 +41,9 @@ const ConversationStream = ({ messages, isGenerating }) => {
                 </div>
 
                 {/* Render Evaluation Widget beneath AI responses */}
-                {!isUser && (
+                {!isUser && msg.log_id && (
                   <div className="mt-3">
-                    <EvaluationWidget messageId={idx} />
+                    <EvaluationWidget logId={msg.log_id} />
                   </div>
                 )}
               </div>
