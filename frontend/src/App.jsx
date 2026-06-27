@@ -1,32 +1,33 @@
-import { useState, useEffect } from 'react'
+import { Routes, Route, Navigate } from 'react-router-dom';
+import ProtectedRoute from './components/ProtectedRoute';
+import AuthPage from './pages/AuthPage';
+import ChatPage from './pages/ChatPage';
+import AppLayout from './layouts/AppLayout';
+
+// Minimal placeholder before we build Module 4.7
+const AdminPage = () => (
+  <div className="h-full w-full flex items-center justify-center">
+    <h1 className="text-2xl">Admin Dashboard (Module 4.7)</h1>
+  </div>
+);
+
 
 function App() {
-  // Default to dark mode for that premium stealth look
-  const [darkMode, setDarkMode] = useState(true);
-
-  useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [darkMode]);
-
   return (
-    <div className="min-h-screen bg-bg-base text-text-main flex flex-col items-center justify-center transition-colors duration-300">
-      <div className="p-8 border border-border-subtle rounded-2xl bg-bg-elevated max-w-md w-full shadow-2xl">
-        <h1 className="text-2xl font-semibold tracking-tight mb-2">INTLEQ Foundation</h1>
-        <p className="text-text-muted text-sm mb-6 font-mono">Module 4.1: Dynamic Engine Active</p>
-        
-        <button 
-          onClick={() => setDarkMode(!darkMode)}
-          className="w-full bg-accent-primary text-white font-medium py-2.5 rounded-lg hover:opacity-90 transition-opacity"
-        >
-          Engage {darkMode ? "Light" : "Dark"} Mode
-        </button>
-      </div>
-    </div>
-  )
+    <Routes>
+      {/* Public Guest Route */}
+      <Route path="/auth" element={<AuthPage />} />
+      
+      {/* Protected Layout Wrapper */}
+      <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+        <Route path="/" element={<ChatPage />} />
+        <Route path="/admin" element={<AdminPage />} />
+      </Route>
+
+      {/* Catch-all Fallback */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
 }
 
-export default App
+export default App;
