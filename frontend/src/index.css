@@ -1,0 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Light Mode: Soft, muted greys to prevent eye strain */
+    --bg-base: #F4F4F5; /* Zinc 100 - soft off-white/grey base */
+    --bg-elevated: #FFFFFF; /* Pure white for floating cards/modals */
+    --text-main: #27272A; /* Zinc 800 - softer than stark black */
+    --text-muted: #52525B; /* Zinc 600 - deeply muted for secondary text */
+    --border-subtle: #D4D4D8; /* Zinc 300 - slightly darker borders for contrast against the grey */
+    --accent-primary: #2563EB; /* Cobalt Blue */
+    --accent-danger: #EF4444;
+  }
+
+  .dark {
+    /* Dark Mode: Deep sophisticated charcoals and OLED blacks */
+    --bg-base: #0A0A0C;
+    --bg-elevated: #121216;
+    --text-main: #F4F4F6;
+    --text-muted: #A1A1AA;
+    --border-subtle: #222226;
+    --accent-primary: #3B82F6; /* Brighter Blue for contrast */
+    --accent-danger: #F87171;
+  }
+}
+
+html, body {
+  @apply bg-bg-base text-text-main font-sans antialiased h-full;
+  margin: 0;
+  padding: 0;
+}
+
+#root {
+  @apply h-full;
+}
