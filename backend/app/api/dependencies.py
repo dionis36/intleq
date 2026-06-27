@@ -1,6 +1,7 @@
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
 import jwt
 from app.database.connection import get_db
 from app.core.security import SECRET_KEY, ALGORITHM
@@ -9,7 +10,7 @@ from app.models.user import User
 # This tells FastAPI where to look when a route demands a token
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
-def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
+async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession = Depends(get_db)) -> User:
     """
     Dependency that decodes the incoming JWT, fetches the user from the database,
     and returns the User object. If the token is invalid, it throws a 401.
@@ -29,14 +30,16 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     except jwt.PyJWTError:
         raise credentials_exception
         
-    # Fetch user from DB
-    user = db.query(User).filter(User.id == user_id).first()
+    # Fetch user from async DB
+    result = await db.execute(select(User).filter(User.id == user_id))
+    user = result.scalars().first()
+    
     if user is None:
         raise credentials_exception
         
     return user
 
-def get_current_admin(current_user: User = Depends(get_current_user)) -> User:
+async def get_current_admin(current_user: User = Depends(get_current_user)) -> User:
     """
     Wrapper dependency that ensures the requesting user specifically has the 'admin' role.
     """

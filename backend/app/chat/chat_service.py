@@ -1,4 +1,4 @@
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 from app.llm.provider_base import BaseLLMProvider
 from app.chat.prompt_service import PromptService
 from app.chat.memory_service import MemoryService
@@ -8,7 +8,7 @@ from app.core.logger import logger
 class ChatService:
     def __init__(
         self,
-        db_session: Session,
+        db_session: AsyncSession,
         llm_provider: BaseLLMProvider,
         prompt_service: PromptService,
         memory_service: MemoryService
@@ -43,8 +43,8 @@ class ChatService:
             error=error
         )
         self.db.add(interaction)
-        self.db.commit()
-        self.db.refresh(interaction)
+        await self.db.commit()
+        await self.db.refresh(interaction)
 
         # 5. File Logging (Task 8 Compliance)
         log_msg = f"Interaction Log - ID: {interaction.id} | Q: {question} | A: {answer}"

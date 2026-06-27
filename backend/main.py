@@ -8,13 +8,17 @@ from app.database.connection import engine
 from app.models.base import Base
 from app.models.interaction import InteractionLog
 from app.models.user import User
+from app.models.faq import FAQChunk
 from app.api.endpoints import chat, auth
+from sqlalchemy import text
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Bootstraps database tables on server launch
     logger.info("Bootstrapping database tables...")
-    Base.metadata.create_all(bind=engine)
+    async with engine.begin() as conn:
+        await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+        await conn.run_sync(Base.metadata.create_all)
     logger.info("Database tables bootstrapped successfully.")
     yield
     logger.info("Application shutting down.")

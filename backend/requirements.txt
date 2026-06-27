@@ -1,6 +1,7 @@
 annotated-doc==0.0.4
 annotated-types==0.7.0
 anyio==4.14.1
+asyncpg==0.31.0
 bcrypt==5.0.0
 certifi==2026.6.17
 click==8.4.2
@@ -11,8 +12,10 @@ httpcore==1.0.9
 httpx==0.28.1
 idna==3.18
 iniconfig==2.3.0
+numpy==2.5.0
 packaging==26.2
 passlib==1.7.4
+pgvector==0.4.2
 pluggy==1.6.0
 pydantic==2.13.4
 pydantic-settings==2.14.2
