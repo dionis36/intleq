@@ -12,3 +12,4 @@ class InteractionLog(Base):
     answer = Column(Text, nullable=False)
     timestamp = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     error = Column(Text, nullable=True)
+    rating = Column(String, nullable=True)
