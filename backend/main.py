@@ -6,6 +6,7 @@ from app.core.config import settings
 from app.core.logger import logger
 from app.database.connection import engine
 from app.models.base import Base
+from app.models.interaction import InteractionLog
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
