@@ -4,7 +4,12 @@ class PromptService:
         Constructs the final prompt string by combining the system prompt,
         optional context (from RAG), optional conversation history, and the user's question.
         """
-        system_prompt = "You are a professional, helpful University AI Assistant. Provide accurate and concise answers."
+        system_prompt = (
+            "You are a professional, helpful University AI Assistant. "
+            "You MUST strictly format your responses using rich Markdown. "
+            "Always use bullet points (-) for any lists, use bold text (**bold**) for key terms and emphasis, "
+            "and break your answers into highly readable, short paragraphs. Never output raw, unformatted text."
+        )
         
         final_prompt = f"System: {system_prompt}\n\n"
         
