@@ -25,12 +25,10 @@ async def register(user_in: UserCreate, db: AsyncSession = Depends(get_db)):
             detail="A user with this email already exists.",
         )
     
-    role = "admin" if "admin" in user_in.email.lower() else "student"
-
     new_user = User(
         email=user_in.email,
         password_hash=get_password_hash(user_in.password),
-        role=role
+        role="student"
     )
     db.add(new_user)
     await db.commit()
@@ -38,7 +36,7 @@ async def register(user_in: UserCreate, db: AsyncSession = Depends(get_db)):
     
     access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
-        data={"sub": new_user.id}, expires_delta=access_token_expires
+        data={"sub": new_user.id, "role": new_user.role}, expires_delta=access_token_expires
     )
     return {"access_token": access_token, "token_type": "bearer"}
 
@@ -60,6 +58,6 @@ async def login(db: AsyncSession = Depends(get_db), form_data: OAuth2PasswordReq
     
     access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
-        data={"sub": user.id}, expires_delta=access_token_expires
+        data={"sub": user.id, "role": user.role}, expires_delta=access_token_expires
     )
     return {"access_token": access_token, "token_type": "bearer"}

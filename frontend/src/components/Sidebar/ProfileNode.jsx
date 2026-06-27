@@ -1,11 +1,26 @@
-import { useContext } from 'react';
-import { AuthContext } from '../../context/AuthContext';
-import { UserCircle, LogOut } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { UserCircle, LogOut, LogIn } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 const ProfileNode = ({ isCollapsed }) => {
-  const { authState, logout } = useContext(AuthContext);
+  const { user, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
 
-  if (!authState.isAuthenticated) return null;
+  if (!isAuthenticated) {
+    return (
+      <div className={`flex items-center p-3 rounded-xl bg-bg-base border border-border-subtle w-full ${isCollapsed ? 'justify-center' : 'justify-center cursor-pointer hover:bg-bg-elevated transition-colors'}`}
+           onClick={() => !isCollapsed && navigate('/auth')}
+           title={isCollapsed ? "Log In" : undefined}>
+        {isCollapsed ? (
+          <button onClick={(e) => { e.stopPropagation(); navigate('/auth'); }} className="text-text-muted hover:text-accent-primary transition-colors">
+            <LogIn size={18} />
+          </button>
+        ) : (
+          <span className="text-sm font-medium text-text-muted">Log in to save chats</span>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={`flex items-center gap-3 p-3 rounded-xl bg-bg-base border border-border-subtle w-full ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
@@ -18,7 +33,7 @@ const ProfileNode = ({ isCollapsed }) => {
         
         {!isCollapsed && (
           <div className="flex flex-col min-w-0">
-            <span className="text-sm font-bold text-text-main truncate">ID: {authState.user?.sub?.substring(0, 8) || 'User'}...</span>
+            <span className="text-sm font-bold text-text-main truncate">ID: {user?.id?.substring(0, 8) || 'User'}...</span>
             <span className="text-[10px] text-accent-primary font-mono uppercase tracking-widest">Secured JWT</span>
           </div>
         )}

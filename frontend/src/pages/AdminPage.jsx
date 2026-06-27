@@ -1,16 +1,21 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { UploadCloud, CheckCircle, FileText, Loader2, Database } from 'lucide-react';
 import apiClient from '../api/client';
 import { useToast } from '../context/ToastContext';
 
 const AdminPage = () => {
   const [isUploading, setIsUploading] = useState(false);
-  const [history, setHistory] = useState([
-    { id: 1, name: "University_Guidelines_2026.md", status: "Ingested", date: "2026-06-25", chunks: 42 },
-    { id: 2, name: "Library_Hours_Final.txt", status: "Ingested", date: "2026-06-26", chunks: 14 }
-  ]);
+  const [history, setHistory] = useState(() => {
+    const saved = localStorage.getItem('intleq_admin_ingest_history');
+    return saved ? JSON.parse(saved) : [];
+  });
+  
   const fileInputRef = useRef(null);
   const { showToast } = useToast();
+
+  useEffect(() => {
+    localStorage.setItem('intleq_admin_ingest_history', JSON.stringify(history));
+  }, [history]);
 
   const handleUpload = async (e) => {
     const file = e.target.files?.[0];

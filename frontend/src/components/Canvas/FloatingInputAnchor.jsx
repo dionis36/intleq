@@ -1,9 +1,9 @@
 import { useState, useRef } from 'react';
-import { Send, Paperclip, FileText, X, Loader2 } from 'lucide-react';
+import { Send, Square, Paperclip, FileText, X, Loader2 } from 'lucide-react';
 import apiClient from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 
-const FloatingInputAnchor = ({ onSend, isLocked }) => {
+const FloatingInputAnchor = ({ onSend, onStop, isLocked }) => {
   const [query, setQuery] = useState('');
   const [contextFile, setContextFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -35,8 +35,9 @@ const FloatingInputAnchor = ({ onSend, isLocked }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!query.trim() || isLocked) return;
-    onSend(query);
+    onSend(query, contextFile);
     setQuery('');
+    setContextFile(null);
   };
 
   return (
@@ -56,11 +57,11 @@ const FloatingInputAnchor = ({ onSend, isLocked }) => {
         >
           {/* Context Sieve Pill */}
           {contextFile && (
-            <div className="absolute -top-12 left-2 bg-accent-primary/10 border border-accent-primary/20 text-accent-primary text-xs px-3 py-1.5 rounded-full flex items-center gap-2 shadow-[0_0_10px_rgba(37,99,235,0.15)] animate-in fade-in slide-in-from-bottom-2">
-              <FileText size={12} />
+            <div className="absolute -top-12 left-2 bg-bg-elevated/90 backdrop-blur-md text-text-main text-xs px-3.5 py-1.5 rounded-xl flex items-center gap-2 shadow-sm animate-in fade-in slide-in-from-bottom-2">
+              <FileText size={14} className="text-accent-primary" />
               <span className="font-medium truncate max-w-[200px]">{contextFile.name}</span>
-              <button type="button" onClick={() => setContextFile(null)} className="hover:text-white transition-colors ml-1">
-                <X size={12} />
+              <button type="button" onClick={() => setContextFile(null)} className="hover:text-accent-danger transition-colors ml-1">
+                <X size={14} />
               </button>
             </div>
           )}
@@ -93,13 +94,24 @@ const FloatingInputAnchor = ({ onSend, isLocked }) => {
             className="flex-1 bg-transparent border-none py-4 px-4 text-text-main focus:outline-none placeholder-text-muted/60 disabled:opacity-50"
           />
 
-          <button 
-            type="submit" 
-            disabled={!query.trim() || isLocked}
-            className={`mr-4 p-2 rounded-xl transition-all ${query.trim() && !isLocked ? 'bg-accent-primary text-white shadow-md' : 'text-text-muted disabled:opacity-50'}`}
-          >
-            <Send size={18} />
-          </button>
+          {isLocked ? (
+            <button 
+              type="button" 
+              onClick={onStop}
+              className="mr-4 p-2 rounded-xl bg-accent-danger/10 text-accent-danger hover:bg-accent-danger hover:text-white transition-all shadow-sm"
+              title="Stop Generation"
+            >
+              <Square size={18} className="fill-current" />
+            </button>
+          ) : (
+            <button 
+              type="submit" 
+              disabled={!query.trim()}
+              className={`mr-4 p-2 rounded-xl transition-all ${query.trim() ? 'bg-accent-primary text-white shadow-md' : 'text-text-muted disabled:opacity-50'}`}
+            >
+              <Send size={18} />
+            </button>
+          )}
         </form>
       </div>
     </div>

@@ -10,6 +10,6 @@ class InteractionLog(Base):
     user_id = Column(String, nullable=True, index=True)  # Ready for Auth layer later
     question = Column(Text, nullable=False)
     answer = Column(Text, nullable=False)
-    timestamp = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    timestamp = Column(DateTime, default=datetime.utcnow)
     error = Column(Text, nullable=True)
     rating = Column(String, nullable=True)

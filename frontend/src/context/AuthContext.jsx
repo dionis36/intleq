@@ -25,8 +25,8 @@ export const AuthProvider = ({ children }) => {
         
         const decoded = JSON.parse(jsonPayload);
         
-        // We extract the 'sub' (User ID) from the standard JWT spec
-        setUser({ id: decoded.sub });
+        // Extract 'sub' (User ID) and 'role' from the standard JWT spec
+        setUser({ id: decoded.sub, role: decoded.role });
       } catch (error) {
         console.error("JWT Decode failure. Purging session.");
         setToken(null);

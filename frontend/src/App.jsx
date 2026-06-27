@@ -11,10 +11,16 @@ function App() {
       {/* Public Guest Route */}
       <Route path="/auth" element={<AuthPage />} />
       
-      {/* Protected Layout Wrapper */}
-      <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+      {/* Universal Layout Wrapper (Guest & Authenticated) */}
+      <Route element={<AppLayout />}>
+        {/* Guest Chat Canvas */}
         <Route path="/" element={<ChatPage />} />
-        <Route path="/admin" element={<AdminPage />} />
+        {/* Protected Admin Canvas */}
+        <Route path="/admin" element={
+          <ProtectedRoute>
+            <AdminPage />
+          </ProtectedRoute>
+        } />
       </Route>
 
       {/* Catch-all Fallback */}

@@ -4,26 +4,80 @@ import ConversationStream from '../components/Canvas/ConversationStream';
 import FloatingInputAnchor from '../components/Canvas/FloatingInputAnchor';
 import apiClient from '../api/client';
 import { useToast } from '../context/ToastContext';
+import { useAuth } from '../context/AuthContext';
+
+// Helper to generate a quick ID
+const generateId = () => Math.random().toString(36).substring(2, 9);
 
 const ChatPage = () => {
+  const { isAuthenticated } = useAuth();
+  const [sessionId, setSessionId] = useState(generateId());
   const [messages, setMessages] = useState([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const bottomRef = useRef(null);
+  const abortControllerRef = useRef(null);
   const { showToast } = useToast();
+
+  // Listen for the sidebar's "New Session" or "Load Session" clicks
+  useEffect(() => {
+    const handleNewSession = () => {
+      if (abortControllerRef.current) abortControllerRef.current.abort();
+      
+      if (isAuthenticated) {
+        setMessages((prevMessages) => {
+          if (prevMessages.length > 0) {
+            window.dispatchEvent(new CustomEvent('intleq_save_session', { detail: { messages: prevMessages } }));
+          }
+          return [];
+        });
+      } else {
+        setMessages([]);
+      }
+      setSessionId(generateId());
+      setIsGenerating(false);
+    };
+
+    const handleLoadSession = (e) => {
+      if (abortControllerRef.current) abortControllerRef.current.abort();
+      setSessionId(e.detail.sessionId);
+      setMessages(e.detail.messages);
+      setIsGenerating(false);
+    };
+
+    window.addEventListener('intleq_new_session', handleNewSession);
+    window.addEventListener('intleq_load_session', handleLoadSession);
+    return () => {
+      window.removeEventListener('intleq_new_session', handleNewSession);
+      window.removeEventListener('intleq_load_session', handleLoadSession);
+    };
+  }, []);
+
+  // Real-time synchronization of the active session to the Sidebar
+  useEffect(() => {
+    if (isAuthenticated && messages.length > 0) {
+      window.dispatchEvent(new CustomEvent('intleq_sync_session', {
+        detail: { sessionId, messages }
+      }));
+    }
+  }, [messages, sessionId, isAuthenticated]);
 
   // Auto-scroll to the invisible bottom anchor whenever messages update
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isGenerating]);
 
-  const handleSend = async (query) => {
-    // 1. Instantly append the user's query to the stream
-    const newMessages = [...messages, { role: 'user', content: query }];
+  const handleSend = async (query, contextFile) => {
+    // 1. Instantly append the user's query and attached file to the stream
+    const newMessages = [...messages, { role: 'user', content: query, attachedFile: contextFile?.name }];
     setMessages(newMessages);
     setIsGenerating(true);
 
+    abortControllerRef.current = new AbortController();
+
     try {
-      const response = await apiClient.post('/api/ask', { question: query });
+      const response = await apiClient.post('/api/ask', { question: query }, {
+        signal: abortControllerRef.current.signal
+      });
       
       setMessages([
         ...newMessages, 
@@ -34,9 +88,19 @@ const ChatPage = () => {
         }
       ]);
     } catch (error) {
-      showToast(error.response?.data?.detail || "Failed to communicate with INTLEQ.", "error");
+      if (error.name === 'CanceledError' || error.message === 'canceled') {
+        showToast("Generation stopped.", "info");
+      } else {
+        showToast(error.response?.data?.detail || "Failed to communicate with INTLEQ.", "error");
+      }
     } finally {
       setIsGenerating(false);
+    }
+  };
+
+  const handleStop = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
     }
   };
 
@@ -61,7 +125,11 @@ const ChatPage = () => {
       </div>
 
       {/* The Floating Anchor */}
-      <FloatingInputAnchor onSend={handleSend} isLocked={isGenerating} />
+      <FloatingInputAnchor 
+        onSend={handleSend} 
+        onStop={handleStop}
+        isLocked={isGenerating} 
+      />
     </div>
   );
 };

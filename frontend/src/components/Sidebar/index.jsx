@@ -4,7 +4,7 @@ import { PanelLeftClose, PanelLeftOpen, Plus, Moon, Sun } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 
 const Sidebar = ({ isCollapsed, setIsCollapsed }) => {
-  const { isDarkMode, toggleTheme } = useTheme();
+  const { isDark, toggleTheme } = useTheme();
 
   return (
     <div className="flex flex-col h-full">
@@ -23,7 +23,12 @@ const Sidebar = ({ isCollapsed, setIsCollapsed }) => {
       {/* Primary Action */}
       <div className="px-4 mb-6">
         <button 
-          onClick={() => window.location.href = '/'}
+          onClick={() => {
+            window.dispatchEvent(new CustomEvent('intleq_new_session'));
+            if (window.location.pathname !== '/') {
+               window.location.href = '/';
+            }
+          }}
           className={`w-full flex items-center justify-center gap-2 bg-accent-primary hover:bg-blue-600 text-white py-2.5 rounded-xl transition-all shadow-lg shadow-accent-primary/20 ${isCollapsed ? 'px-0' : 'px-4'}`}
           title="Start New Session"
         >
@@ -42,10 +47,10 @@ const Sidebar = ({ isCollapsed, setIsCollapsed }) => {
         <button 
           onClick={toggleTheme}
           className={`flex items-center gap-3 p-3 rounded-xl hover:bg-bg-elevated text-text-muted transition-colors w-full ${isCollapsed ? 'justify-center' : 'justify-start'}`}
-          title={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
         >
-          {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
-          {!isCollapsed && <span className="text-sm font-medium">{isDarkMode ? 'Light Mode' : 'Dark Mode'}</span>}
+          {isDark ? <Sun size={18} /> : <Moon size={18} />}
+          {!isCollapsed && <span className="text-sm font-medium">{isDark ? 'Light Mode' : 'Dark Mode'}</span>}
         </button>
         <ProfileNode isCollapsed={isCollapsed} />
       </div>
