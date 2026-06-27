@@ -7,6 +7,7 @@ from app.core.logger import logger
 from app.database.connection import engine
 from app.models.base import Base
 from app.models.interaction import InteractionLog
+from app.api.endpoints import chat
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -54,3 +55,6 @@ def health_check():
     """
     logger.info("Health check endpoint accessed.")
     return {"status": "ok", "project": settings.PROJECT_NAME}
+
+# Register Routers
+app.include_router(chat.router, prefix="/api")
