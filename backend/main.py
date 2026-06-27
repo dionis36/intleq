@@ -17,7 +17,8 @@ async def lifespan(app: FastAPI):
     # Bootstraps database tables on server launch
     logger.info("Bootstrapping database tables...")
     async with engine.begin() as conn:
-        await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+        if "postgresql" in settings.DATABASE_URL:
+            await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         await conn.run_sync(Base.metadata.create_all)
     logger.info("Database tables bootstrapped successfully.")
     yield

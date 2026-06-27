@@ -1,9 +1,11 @@
+aiosqlite==0.22.1
 annotated-doc==0.0.4
 annotated-types==0.7.0
 anyio==4.14.1
 asyncpg==0.31.0
-bcrypt==5.0.0
+bcrypt==3.2.2
 certifi==2026.6.17
+cffi==2.0.0
 click==8.4.2
 fastapi==0.138.1
 greenlet==3.5.3
@@ -17,6 +19,7 @@ packaging==26.2
 passlib==1.7.4
 pgvector==0.4.2
 pluggy==1.6.0
+pycparser==3.0
 pydantic==2.13.4
 pydantic-settings==2.14.2
 pydantic_core==2.46.4
