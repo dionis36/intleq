@@ -19,7 +19,8 @@ class PromptService:
         if history and len(history) > 0:
             final_prompt += "Conversation History:\n"
             for msg in history:
-                final_prompt += f"{msg}\n"
+                role = "User" if msg.get("role") == "user" else "Assistant"
+                final_prompt += f"{role}: {msg.get('content', '')}\n"
             final_prompt += "\n"
             
         final_prompt += f"User: {question}\nAssistant:"

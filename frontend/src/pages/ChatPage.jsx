@@ -75,7 +75,27 @@ const ChatPage = () => {
     abortControllerRef.current = new AbortController();
 
     try {
-      const response = await apiClient.post('/api/ask', { question: query }, {
+      let extractedText = null;
+      if (contextFile) {
+        extractedText = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target.result);
+          reader.onerror = (e) => reject(e);
+          reader.readAsText(contextFile);
+        });
+      }
+
+      // Slice last 6 messages to prevent context overflow
+      const historyPayload = messages.slice(-6).map(m => ({
+        role: m.role,
+        content: m.content
+      }));
+
+      const response = await apiClient.post('/api/ask', { 
+        question: query,
+        history: historyPayload,
+        context_document: extractedText
+      }, {
         signal: abortControllerRef.current.signal
       });
       

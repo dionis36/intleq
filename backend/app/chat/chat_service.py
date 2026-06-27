@@ -20,24 +20,21 @@ class ChatService:
         self.memory_service = memory_service
         self.retrieve_service = RetrieveService(self.db)
 
-    async def generate_reply(self, question: str, user_id: str = None) -> dict:
+    async def generate_reply(self, question: str, history: list = None, context_document: str = None, user_id: str = None) -> dict:
         """
         The core orchestration flow.
         """
-        # 1. Get History (Currently a stub)
-        history = self.memory_service.get_history(user_id)
-
-        # 2. RAG Semantic Search
+        # 1. RAG Semantic Search
         rag_context = await self.retrieve_service.search(question)
 
-        # 3. Merge RAG context with user's uploaded personal document
-        personal_context = self.memory_service.get_context(user_id) if user_id else ""
+        # 2. Merge RAG context with user's uploaded personal document
+        personal_context = context_document or ""
         
         combined_context = rag_context
         if personal_context:
             combined_context += f"\n\n---\n[Student's Uploaded Document]:\n{personal_context}"
 
-        # 4. Build Prompt with Combined Context
+        # 3. Build Prompt with Combined Context
         final_prompt = self.prompt_service.build_prompt(question=question, history=history, context=combined_context)
 
         try:

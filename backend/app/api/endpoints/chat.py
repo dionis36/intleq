@@ -39,7 +39,12 @@ async def ask_question(
         
     try:
         user_id = current_user.id if current_user else None
-        result = await chat_service.generate_reply(request.question, user_id=user_id)
+        result = await chat_service.generate_reply(
+            question=request.question, 
+            history=request.history,
+            context_document=request.context_document,
+            user_id=user_id
+        )
         return AskResponse(
             answer=result["answer"],
             log_id=str(result["log_id"])
