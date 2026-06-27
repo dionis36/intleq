@@ -45,6 +45,39 @@ This document serves as the complete technical documentation for the backend arc
 
 ---
 
+## 🏗️ Architecture Overview (Modules 3.1 - 3.8)
+
+### Module 3.1: JWT Authentication & Authorization System
+**Purpose:** Secures the platform via role-based access control (RBAC).
+* `backend/app/core/security.py`: Uses `passlib` and `PyJWT` for password hashing and stateless token verification.
+* `backend/app/api/dependencies.py`: Exposes `get_current_user` and `get_current_admin` dependencies to easily lock down endpoints.
+
+### Module 3.2: Local Infrastructure & PostgreSQL Setup
+**Purpose:** Database containerization and non-blocking I/O.
+* `docker-compose.yml`: Spins up a `pgvector/pgvector:pg16` container.
+* `backend/app/database/connection.py`: Uses `asyncpg` to implement asynchronous SQLAlchemy, guaranteeing the FastAPI event loop is never blocked by database queries.
+
+### Module 3.3 & 3.4: RAG Pipeline (Ingestion & Retrieval)
+**Purpose:** Allows the LLM to access physical documents.
+* `backend/app/rag/embeddings_service.py`: Uses the `nomic-embed-text` Ollama model to convert text chunks into vector embeddings.
+* `backend/app/rag/retrieve_service.py`: Computes L2 distances dynamically pull the closest semantic chunks into the prompt context.
+
+### Module 3.5: User Document Upload & Context Limits
+**Purpose:** Safeguards the local hardware from context window crashes.
+* `backend/app/upload/parser_service.py`: Extracts text from uploaded files.
+* **Context Sieve:** Dynamically validates the payload against `MAX_UPLOAD_CHARS` from the `.env`. If a file exceeds the threshold, it is cleanly rejected with a 400 error to prevent LLM OOM faults.
+
+### Module 3.6: Feedback & Strict Evaluation Logging
+**Purpose:** Fulfills the rubric requirement for feedback logs.
+* `backend/app/api/endpoints/eval.py`: Contains the `POST /api/eval/rate` endpoint. It simultaneously updates the `InteractionLog` in the PostgreSQL database and asynchronously appends the record to a physical `logs/evaluation_feedback.jsonl` file.
+
+### Module 3.7 & 3.8: Validation & Documentation
+**Purpose:** Ensures enterprise readiness.
+* `backend/tests/test_phase3.py`: Validates JWT loops, unauthorized rejections, and forcefully triggers the Context Window Sieve to prove system boundaries.
+* **Swagger UI:** Heavily categorized using `tags_metadata` in `main.py` for immediate, interactive onboarding.
+
+---
+
 ## 🚀 Execution & Testing Commands
 
 ### Running the Application

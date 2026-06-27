@@ -31,8 +31,24 @@ tags_metadata = [
         "description": "Operations to check the operational state of the stack.",
     },
     {
+        "name": "Auth",
+        "description": "JWT-based authentication and user registration.",
+    },
+    {
         "name": "Chat",
         "description": "Core AI orchestration and LLM communication endpoints.",
+    },
+    {
+        "name": "RAG",
+        "description": "Retrieval-Augmented Generation context endpoints.",
+    },
+    {
+        "name": "Uploads",
+        "description": "Secure document uploads with Context Window Sieve limits.",
+    },
+    {
+        "name": "Eval",
+        "description": "Feedback and strict rubric-compliant evaluation logging.",
     }
 ]
 
