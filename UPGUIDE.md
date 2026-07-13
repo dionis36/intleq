@@ -6,7 +6,7 @@ Welcome to the complete initialization guide for the INTLEQ AI Platform. This do
 
 ## 🛑 Prerequisite Checklist
 Before you begin, ensure your host machine has the following installed:
-- **Docker Desktop / Docker Compose:** (Crucial for the Postgres `pgvector` database).
+- **Docker Desktop / Docker Compose V2:** (Crucial for the Postgres `pgvector` database).
 - **Python 3.10+**
 - **Node.js 18+ & NPM**
 - **Ollama:** (Installed locally at `http://localhost:11434`).
@@ -19,7 +19,7 @@ Before you begin, ensure your host machine has the following installed:
 1. Open a terminal in the root of the project.
 2. Spin up the Postgres Vector database in detached mode:
    ```bash
-   docker-compose up -d
+   docker compose up -d
    ```
 3. Verify the container is running on port `5433`:
    ```bash
@@ -32,6 +32,7 @@ Before you begin, ensure your host machine has the following installed:
 The platform relies on Ollama to run models locally and privately.
 
 1. Ensure the Ollama daemon is running on your machine.
+   *(Note: On Linux, it often runs automatically in the background. If it's not running, you can start it by opening a new terminal tab and running `ollama serve`, or by using `sudo systemctl start ollama`)*
 2. Pull the conversational LLM:
    ```bash
    ollama pull llama3.2:1b
@@ -40,6 +41,7 @@ The platform relies on Ollama to run models locally and privately.
    ```bash
    ollama pull nomic-embed-text
    ```
+   *(Note: If you already have these models pulled on your machine, you can safely run these `pull` commands again. They will simply do a quick verification and instantly succeed without re-downloading.)*
 
 ---
 
